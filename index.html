@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IoT Device Monitor</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    th { background: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h1>IoT Device Monitor</h1>
+  <form id="device-form">
+    <input type="text" id="name" placeholder="Device Name" required>
+    <input type="text" id="status" placeholder="Status" required>
+    <button type="submit">Add Device</button>
+  </form>
+  <h2>Device List</h2>
+  <table id="device-table">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Status</th><th>Last Seen</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+// Environment variables are not directly accessible in client-side HTML/JS.
+// You must expose them via server-side rendering or API endpoints.
+// Example: fetch('/api/env') to get env variables from backend if needed.
+
+
+async function fetchDevices() {
+  const res = await fetch('/api/devices');
+      const devices = await res.json();
+      const tbody = document.querySelector('#device-table tbody');
+      tbody.innerHTML = devices.map(d => `<tr><td>${d.id}</td><td>${d.name}</td><td>${d.status}</td><td>${d.last_seen}</td></tr>`).join('');
+    }
+    document.getElementById('device-form').onsubmit = async e => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const status = document.getElementById('status').value;
+  await fetch('/api/devices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, status })
+      });
+      fetchDevices();
+      e.target.reset();
+    };
+    fetchDevices();
+  </script>
+</body>
+</html>
